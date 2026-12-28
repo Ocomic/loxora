@@ -9,8 +9,9 @@
 //   node docs/research/crew-chat/talk.mjs --captain Oliver
 //
 // What leaves this computer: the text of this conversation, sent to Anthropic (Claude) and
-// OpenAI (GPT) by their programs. Nothing else: the models run without tools in an empty
-// temporary folder.
+// OpenAI (GPT) by their programs. Claude Code runs without any tools (`--tools ""`). Codex has
+// no switch for that: its read-only sandbox blocks changes, but its shell commands can still
+// read files that this Windows account can read. The consent question says so.
 
 import { spawn } from "node:child_process";
 import {
@@ -351,7 +352,11 @@ async function main() {
   if (!options.yes) {
     console.log(
       `\nDer Text dieses Gesprächs geht an ${ready.map((key) => `${MEMBERS[key].provider} (${MEMBERS[key].name})`).join(" und ")} und zählt gegen deine Abo-Limits.` +
-        "\nDie Modelle bekommen keine Werkzeuge und keine Dateien.",
+        (ready.includes("claude") ? "\nClaude bekommt keine Werkzeuge und keine Dateien." : "") +
+        (ready.includes("gpt")
+          ? "\nGPT (Codex) kann nichts ändern, könnte aber Dateien lesen, die dein Windows-Konto lesen darf, und deren Inhalt an OpenAI schicken." +
+            "\nBitte GPT im Test nicht nach Dateien auf deinem PC fragen. Nur Claude: --only claude"
+          : ""),
     );
     const answer = ((await nextLine("Einverstanden? (ja/nein) ")) ?? "").trim().toLowerCase();
     if (!["ja", "j", "yes", "y"].includes(answer)) {

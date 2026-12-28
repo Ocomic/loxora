@@ -52,7 +52,7 @@ Not legal advice; the decision owner checks before relying on it.
 ### 4. What a crew member sees and may do
 
 - Each answer is one call with the channel thread so far (author names, text, limited to about 16,000 characters, oldest left out first) and short instructions: who is in the chat, write only your own message, address others with `@name`, ask the captain for decisions.
-- **No tools, no files, no project content, no Missions.** Claude Code runs with `--tools ""`, Codex with a read-only sandbox, both in an empty temporary folder. Crew that does work needs the executor RFC (review E3) with its sandbox requirements.
+- **No tools, no files, no project content, no Missions.** This must be **enforced by the connection**, not only asked for in the instructions. Claude Code enforces it with `--tools ""` (no tools at all). Codex's `--sandbox read-only` does not: it blocks writes, but shell commands can still read files the account can read, outside the working folder too. So the `codex` connection goes into the app only with an enforced no-tools or no-read boundary (a Codex setting that removes the shell, or OS-level isolation), or GPT uses the `openai-api` connection, which sends only text. The spike (section 10) states this gap in its consent question. Crew that does work needs the executor RFC (review E3) with its sandbox requirements.
 - A crew message that asks the captain for a decision (it mentions the captain) appears in the decisions channel until the captain has read it, as ADR-007 Amendment 1 already does for Xora.
 
 ### 5. Connections
@@ -62,7 +62,7 @@ A connection is a capability behind one interface (`CrewConnection`: send a tran
 | Connection | How | Who pays | Status in this RFC |
 |---|---|---|---|
 | `claude-code` | the unmodified `claude` program, signed in by the person, started as `claude -p --output-format json --tools "" --no-session-persistence --strict-mcp-config` with the prompt on standard input | the person's Claude subscription | first |
-| `codex` | the unmodified `codex` program, signed in by the person, started as `codex exec --skip-git-repo-check --ephemeral --sandbox read-only -o <file> -` | the person's ChatGPT subscription | first, after the decision owner's check (section 9) |
+| `codex` | the unmodified `codex` program, signed in by the person, started as `codex exec --skip-git-repo-check --ephemeral --sandbox read-only -o <file> -` | the person's ChatGPT subscription | first, after the decision owner's check (section 9) and only with an enforced no-tools boundary (section 4) |
 | `anthropic-api`, `openai-api` | the adapters of Milestone 16 delivery 3, with keys from environment variables | the key owner, per use | second, before anyone else uses Loxora |
 
 - Loxora never reads, stores, or forwards sign-in data. It checks readiness only with the programs' own status commands (`claude auth status`, `codex login status`) and otherwise tells the person in plain words how to sign in.

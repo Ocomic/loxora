@@ -14,7 +14,12 @@ What the spike should answer:
 
 ## What leaves the computer
 
-The text of the conversation, sent to Anthropic by Claude Code and to OpenAI by Codex, each time a model answers. Nothing else: the models run without tools (Claude Code with `--tools ""`, Codex with a read-only sandbox) in an empty temporary folder that is deleted at the end. The script asks for consent before the first message. Starting it is the captain's own decision (C3, data leaving the machine).
+The text of the conversation, sent to Anthropic by Claude Code and to OpenAI by Codex, each time a model answers. Both run in an empty temporary folder that is deleted at the end.
+
+- **Claude Code** runs with `--tools ""`: no tools at all, so nothing but the conversation leaves the computer.
+- **Codex** has no switch to turn its tools off. Its read-only sandbox blocks changes, but a shell command it decides to run can still **read** files that the Windows account can read (also outside the temporary folder), and their content would then go to OpenAI. The instructions tell the model it has no tools; that is a request, not a boundary. So: do not ask GPT about files on the computer during the test, or use `--only claude`. An enforced boundary for Codex is a requirement before the connection goes into the app (RFC-012 section 4).
+
+The script asks for consent before the first message and names this difference. Starting it is the captain's own decision (C3, data leaving the machine).
 
 ## Running it on Windows
 
