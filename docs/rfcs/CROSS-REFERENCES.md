@@ -16,6 +16,7 @@ This document explains how the foundational Loxora RFCs depend on and constrain 
 10. RFC-009 — Mission Concept and State Model
 11. RFC-010 — Product UI Shell and Mission Control MVP
 12. RFC-011 — First Launch, Setup, and Xora
+13. RFC-012 — Crew Group Chat (proposed)
 
 ## Dependency matrix
 
@@ -33,6 +34,7 @@ This document explains how the foundational Loxora RFCs depend on and constrain 
 | RFC-009 | RFC-002, RFC-003, RFC-004, RFC-006, RFC-008 | `docs/planning/UI-VISION.md`, future mission ADR and milestone, Mission Control UI | Defines Missions as execution state separate from knowledge, a seven-state model with typed Wait Reasons, and review-gated paths from mission results to knowledge. |
 | RFC-010 | RFC-006, RFC-008, RFC-009 | `@loxora/app`, UI milestones, `WEB-UI.md` (frozen demo) | Defines the product UI shell, the read-only Mission Control MVP on real workspace data, the no-invented-data rule for design elements without a data source, and the transition away from the demo inspector. |
 | RFC-011 | RFC-005, RFC-008, RFC-009, RFC-010 | `@loxora/app` setup surface, CLI workspace resolution, setup and Xora milestones | Defines a guided first launch that ends with a workspace, a project, and a first Mission (Amendment 1: a conversation with Xora that ends on the bridge, which offers the first Mission; Amendment 2: the bridge as the ship's chat instead of a 2D visualizer); Xora as a replaceable local assistant acting as `agent:xora` with confirmation cards; a script mode without a model as fallback and test stub. |
+| RFC-012 | RFC-002, RFC-008, RFC-011, ADR-007, ADR-008 | `@loxora/app` task channels, Core chat writer rule, channel membership storage, crew connections | Proposed: Claude and GPT as crew members in task channels, answering through the providers' own programs signed in by the person (API keys later); turn and round rules, no tools or files, consent per member. |
 
 ## Mandatory cross-RFC rules
 
