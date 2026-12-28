@@ -26,7 +26,7 @@ Not legal advice; the decision owner checks before relying on it.
 
 - **Anthropic.** The Claude Code [legal and compliance page](https://code.claude.com/docs/en/legal-and-compliance) says sign-in with a subscription (OAuth) is meant for "ordinary use of Claude Code and other native Anthropic applications". Developers of products must not offer Claude.ai login in their own applications, must not route requests through subscription credentials on behalf of their users, and must not collect, store, or intermediate Claude.ai credentials or session tokens. The same page says this does not prevent an end user from signing in to the **unmodified Claude Code binary** with their own subscription, also where another platform runs Claude Code. Advertised plan limits assume ordinary, individual use of Claude Code and the Agent SDK. Consequence: Loxora may start the unmodified `claude` program that the person installed and signed in to themselves; Loxora must never touch the sign-in. Bare mode (`--bare`) reads only API keys, so it is not usable with a subscription.
 - **OpenAI.** The Codex README recommends signing in with the ChatGPT account to use Codex as part of a Plus or Pro plan, and `codex exec` uses the saved sign-in. No statement was found on another program starting `codex exec` for its user; OpenAI's developer documentation could not be reached from the environment where this RFC was written. Consequence: the same pattern as for Claude Code is likely fine for personal use, but is unconfirmed and must be checked by the decision owner.
-- **API keys** (Anthropic Console, OpenAI Platform) are billed separately per use and are the documented way for products. They are the right connection once other people use Loxora.
+- **API keys** (Anthropic Console, OpenAI Platform) are billed separately per use and are the documented way for products. They are not planned for now (section 9).
 
 ## Decisions proposed
 
@@ -52,7 +52,7 @@ Not legal advice; the decision owner checks before relying on it.
 ### 4. What a crew member sees and may do
 
 - Each answer is one call with the channel thread so far (author names, text, limited to about 16,000 characters, oldest left out first) and short instructions: who is in the chat, write only your own message, address others with `@name`, ask the captain for decisions.
-- **No tools, no files, no project content, no Missions.** This must be **enforced by the connection**, not only asked for in the instructions. Claude Code enforces it with `--tools ""` (no tools at all). Codex's `--sandbox read-only` does not: it blocks writes, but shell commands can still read files the account can read, outside the working folder too. So the `codex` connection goes into the app only with an enforced no-tools or no-read boundary (a Codex setting that removes the shell, or OS-level isolation), or GPT uses the `openai-api` connection, which sends only text. The spike (section 10) states this gap in its consent question. Crew that does work needs the executor RFC (review E3) with its sandbox requirements.
+- **No tools, no files, no project content, no Missions.** This must be **enforced by the connection**, not only asked for in the instructions. Claude Code enforces it with `--tools ""` (no tools at all). Codex's `--sandbox read-only` does not: it blocks writes, but shell commands can still read files the account can read, outside the working folder too. So the `codex` connection goes into the app only with an enforced no-tools or no-read boundary (a Codex setting that removes the shell, or OS-level isolation), or GPT waits until such a boundary exists. The spike (section 10) states this gap in its consent question. Crew that does work needs the executor RFC (review E3) with its sandbox requirements.
 - A crew message that asks the captain for a decision (it mentions the captain) appears in the decisions channel until the captain has read it, as ADR-007 Amendment 1 already does for Xora.
 
 ### 5. Connections
@@ -63,7 +63,7 @@ A connection is a capability behind one interface (`CrewConnection`: send a tran
 |---|---|---|---|
 | `claude-code` | the unmodified `claude` program, signed in by the person, started as `claude -p --output-format json --tools "" --no-session-persistence --strict-mcp-config` with the prompt on standard input | the person's Claude subscription | first |
 | `codex` | the unmodified `codex` program, signed in by the person, started as `codex exec --skip-git-repo-check --ephemeral --sandbox read-only -o <file> -` | the person's ChatGPT subscription | first, after the decision owner's check (section 9) and only with an enforced no-tools boundary (section 4) |
-| `anthropic-api`, `openai-api` | the adapters of Milestone 16 delivery 3, with keys from environment variables | the key owner, per use | second, before anyone else uses Loxora |
+| `anthropic-api`, `openai-api` | the adapters of Milestone 16 delivery 3, with keys from environment variables | the key owner, per use | not planned (decision owner, December 28, 2026); stays possible behind the same interface |
 
 - Loxora never reads, stores, or forwards sign-in data. It checks readiness only with the programs' own status commands (`claude auth status`, `codex login status`) and otherwise tells the person in plain words how to sign in.
 - Loxora does not install either program.
@@ -84,7 +84,7 @@ Tools and file access for crew, Missions run by crew, crew in project channels o
 ## 9. Decisions only the decision owner makes (C3)
 
 1. **Data leaving the machine** to Anthropic and OpenAI for crew conversations, after consent per member (section 6).
-2. **Connection through subscriptions:** whether Loxora may start Claude Code and Codex signed in with the decision owner's own subscriptions, after checking both providers' terms. Recommended: yes for the decision owner's own use and testing; API keys (section 5, second row) before other people use Loxora.
+2. **Connection through subscriptions:** whether Loxora may start Claude Code and Codex signed in with the decision owner's own subscriptions, after checking both providers' terms. **Decided by the decision owner on December 28, 2026: connect through the subscriptions (Claude Code and Codex); no API-key connection is planned.** Whether API keys are needed once other people use Loxora is decided again then.
 3. **Cost:** subscriptions cost nothing extra but have limits; API keys cost per use. The round limit (section 3) is the only spend control in this RFC.
 
 ## 10. Validation
@@ -99,11 +99,11 @@ One milestone document (Milestone 17, "Crew in the bridge chat"), in two deliver
 1. Core and storage: channel membership (ADR-007 amendment, migration, export), the changed writer rule, the turn and round rules as a Core service with fakes.
 2. App: the two subscription connections, readiness checks, consent cards, members in the task channel dialog, "schreibt …", Continue and Stop, the details panel; Playwright click tests in German and English; Windows check by the decision owner.
 
-API-key connections follow as a third delivery or with Milestone 16 delivery 3, whichever comes first.
+API-key connections are not part of this milestone (section 9).
 
 ## Alternatives considered
 
-- **API keys now.** Clean and documented for products, but costs extra and the decision owner has none. Kept as the second connection.
+- **API keys.** Clean and documented for products, but costs extra and the decision owner has none. Not planned (decision owner, December 28, 2026); the interface keeps it possible.
 - **Driving the chat websites (browser automation).** Against both providers' terms and fragile. Rejected.
 - **Xora relays between the models.** A small local model as go-between would distort and slow the conversation. Rejected for now; Xora as moderator may come later.
 - **A shared session in one coding tool** (for example Claude Code calling Codex). Ties Loxora to one vendor's tool and hides the conversation from the bridge. Rejected.
